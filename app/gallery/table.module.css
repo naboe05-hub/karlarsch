@@ -57,7 +57,7 @@
 }
 
 .pile:focus-visible {
-  outline: 3px solid var(--karl-pink);
+  outline: 3px solid #0a0a0a;
   outline-offset: 10px;
 }
 
@@ -112,42 +112,24 @@
   height: auto;
 }
 
-/* The top sheet casts the big shadow and has a strip of tape. */
+/* The top sheet casts the big shadow. */
 .sheetTop {
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
-}
-
-.sheetTop::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  top: -10px;
-  left: 50%;
-  width: 64px;
-  height: 20px;
-  translate: -50% 0;
-  rotate: -3deg;
-  background: rgba(255, 255, 255, 0.55);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
 }
 
 /* Empty page in a "coming soon" pile. */
 .sheet[data-kind="blank"] {
   width: calc(var(--pile-w) * 0.66);
   aspect-ratio: 1 / 1.35;
-  background: #fbf8ef;
+  background: #f4f4f4;
 }
 
 /* The rendered picture of the Seven Canvases pile: it already has its own
-   shape, so no paper, tape or box shadow, just a soft shadow around the canvases. */
+   shape, so no paper or box shadow, just a soft shadow around the canvases. */
 .sheet[data-kind="still"] {
   width: calc(var(--pile-w) * 1.1);
   box-shadow: none;
   filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3));
-}
-
-.sheet[data-kind="still"]::before {
-  content: none;
 }
 
 .pile[data-empty="true"] .sheet {
@@ -164,8 +146,8 @@
   min-width: 96px;
   padding: 10px 10px 12px;
   /* slightly darker at the bottom, where a sticky note lifts off the paper */
-  background: linear-gradient(to bottom, var(--karl-pink) 75%, #b93a5e);
-  color: #fff8e6;
+  background: linear-gradient(to bottom, #0a0a0a 75%, #2b2b2b);
+  color: #fff;
   font-size: 10px;
   font-weight: bold;
   letter-spacing: 0.12em;

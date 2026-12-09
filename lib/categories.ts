@@ -9,13 +9,17 @@ export type CategorySlug =
   | "seven-canvases"
   | "experimental-study"
   | "design-work"
-  | "photography-digital";
+  | "photography-digital"
+  | "studio-show";
 
 export type Category = {
   slug: CategorySlug; // used in the address, e.g. /gallery/design-work
   title: string;
   year?: string; // optional
-  kind: "wall" | "3d"; // "wall" = flat works on the wall, "3d" = the 3D viewer
+  // "wall" = flat works on the wall, "3d" = the 3D viewer,
+  // "room" = a separate page outside the gallery, opened from its pile (see href)
+  kind: "wall" | "3d" | "room";
+  href?: string; // only for "room": where the pile leads
   description?: string; // optional, one short sentence
 };
 
@@ -25,6 +29,8 @@ export const categories: Category[] = [
   { slug: "experimental-study", title: "Experimental Study", year: "2026", kind: "wall" },
   { slug: "design-work", title: "Design Work", kind: "wall" },
   { slug: "photography-digital", title: "Photography & Digital", kind: "wall" },
+  // The playable 3D room in public/studio-show/
+  { slug: "studio-show", title: "KARL ARSCH Studio Show", year: "2026", kind: "room", href: "/studio-show" },
 ];
 
 // Finds a category by its slug, or returns undefined if there is none.

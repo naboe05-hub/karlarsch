@@ -12,8 +12,11 @@ import styles from "../gallery.module.css";
 // Whatever is in the address arrives in `params.category`.
 
 // Build one page per category ahead of time, when the site is built.
+// A "room" has its own page outside the gallery, so it gets none here.
 export function generateStaticParams() {
-  return categories.map((category) => ({ category: category.slug }));
+  return categories
+    .filter((category) => category.kind !== "room")
+    .map((category) => ({ category: category.slug }));
 }
 
 // Any address not in the list above (e.g. /gallery/banana) shows "not found".
@@ -27,7 +30,7 @@ export async function generateMetadata(props: PageProps<"/gallery/[category]">):
 export default async function CollectionPage(props: PageProps<"/gallery/[category]">) {
   const { category: slug } = await props.params;
   const category = getCategory(slug);
-  if (!category) notFound();
+  if (!category || category.kind === "room") notFound();
 
   const works = artworksInCategory(category.slug);
 

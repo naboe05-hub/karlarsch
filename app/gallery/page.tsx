@@ -23,10 +23,6 @@ export default function GalleryPage() {
         <span>Gallery</span>
       </header>
 
-      <div className={styles.toolbar}>
-        <span className={styles.hint}>Pick a pile to open it</span>
-      </div>
-
       <div className={tableStyles.table}>
         {categories.map((category) => (
           <Pile key={category.slug} category={category} works={artworksInCategory(category.slug)} />

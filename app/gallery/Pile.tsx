@@ -11,13 +11,16 @@ import styles from "./table.module.css";
 
 const MAX_SHEETS = 12; // more sheets than this wouldn't show anyway
 const BLANK_SHEETS = 3; // how many empty pages a "coming soon" pile has
+const SHOW_NOTES = false; // true = the sticky note with the title on each pile
 
 type Sheet =
   | { kind: "art"; art: Artwork }
   | { kind: "still" } // a rendered picture of a 3D pile (Seven Canvases)
+  | { kind: "cover" } // the overview picture of the studio show room
   | { kind: "blank" };
 
 function sheetsFor(category: Category, works: Artwork[]): Sheet[] {
+  if (category.kind === "room") return [{ kind: "cover" }];
   if (category.kind === "3d") {
     // Rendered from the 3D model, see scripts/render-seven-canvases-pile.mjs.
     return [{ kind: "still" }];
@@ -29,6 +32,7 @@ function sheetsFor(category: Category, works: Artwork[]): Sheet[] {
 }
 
 function countLabel(category: Category, works: Artwork[]) {
+  if (category.kind === "room") return "3D room";
   if (category.kind === "3d") return "3D piece";
   if (works.length === 0) return "Coming soon";
   return works.length === 1 ? "1 work" : `${works.length} works`;
@@ -39,10 +43,12 @@ export default function Pile({ category, works }: { category: Category; works: A
   const sheets = sheetsFor(category, works).reverse();
   const random = seededRandom(seedFrom(category.slug));
   const label = countLabel(category, works);
+  // A room is a plain HTML page outside Next.js, so it needs a normal <a>, not <Link>.
+  const Anchor = category.kind === "room" ? "a" : Link;
 
   return (
-    <Link
-      href={`/gallery/${category.slug}`}
+    <Anchor
+      href={category.href ?? `/gallery/${category.slug}`}
       className={styles.pile}
       data-empty={category.kind === "wall" && works.length === 0}
       aria-label={`${category.title}, ${label}`}
@@ -59,7 +65,8 @@ export default function Pile({ category, works }: { category: Category; works: A
         {sheets.map((sheet, i) => {
           const isTop = i === sheets.length - 1;
           const landscape =
-            sheet.kind === "art" && sheet.art.image.width > sheet.art.image.height;
+            sheet.kind === "cover" ||
+            (sheet.kind === "art" && sheet.art.image.width > sheet.art.image.height);
           return (
             <div
               key={i}
@@ -85,19 +92,24 @@ export default function Pile({ category, works }: { category: Category; works: A
               {sheet.kind === "still" && (
                 <Image src={sevenCanvasesPile} alt="" sizes="300px" loading="eager" draggable={false} />
               )}
+              {sheet.kind === "cover" && (
+                <Image src="/studio-show/cover.jpg" alt="" width={1200} height={690} sizes="300px" loading="eager" draggable={false} />
+              )}
             </div>
           );
         })}
 
         {/* A sticky note on top of the pile with the title. */}
-        <div className={styles.note}>
-          {category.title}
-          <span className={styles.noteMeta}>
-            {category.year && <>{category.year} · </>}
-            {label}
-          </span>
-        </div>
+        {SHOW_NOTES && (
+          <div className={styles.note}>
+            {category.title}
+            <span className={styles.noteMeta}>
+              {category.year && <>{category.year} · </>}
+              {label}
+            </span>
+          </div>
+        )}
       </div>
-    </Link>
+    </Anchor>
   );
 }

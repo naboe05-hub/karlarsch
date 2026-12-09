@@ -215,7 +215,6 @@ export default function Wall({ artworks, spillFromPile = false }: Props) {
         <button type="button" className={styles.button} onClick={tidyUp}>
           Line up
         </button>
-        <span className={styles.hint}>Scroll · drag the works around · click one to look closer</span>
       </div>
 
       <div

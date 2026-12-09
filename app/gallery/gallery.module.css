@@ -5,8 +5,8 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--karl-yellow);
-  color: var(--karl-pink);
+  background: #fff;
+  color: #0a0a0a;
   font-size: 14px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -59,8 +59,8 @@
 }
 
 .button {
-  background: var(--karl-pink);
-  color: var(--karl-yellow);
+  background: #0a0a0a;
+  color: #fff;
   border: none;
   padding: 10px 18px;
   font: inherit;
@@ -75,10 +75,6 @@
   transform: rotate(-3deg) scale(1.05);
 }
 
-.hint {
-  font-size: 11px;
-  opacity: 0.8;
-}
 
 /* The wall the works are pinned to. */
 .board {
@@ -105,21 +101,6 @@
     box-shadow 0.2s;
 }
 
-/* A strip of tape holding each work to the wall. */
-.card::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  top: -10px;
-  left: 50%;
-  width: 70px;
-  height: 22px;
-  translate: -50% 0;
-  rotate: -3deg;
-  background: rgba(255, 255, 255, 0.55);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
-}
-
 .card img {
   display: block;
   width: 100%;
@@ -132,7 +113,7 @@
 }
 
 .card:focus-visible {
-  outline: 3px solid var(--karl-pink);
+  outline: 3px solid #0a0a0a;
   outline-offset: 4px;
 }
 
@@ -187,8 +168,8 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(20, 16, 0, 0.94);
-  color: var(--karl-yellow);
+  background: rgba(255, 255, 255, 0.97);
+  color: #0a0a0a;
   font-size: 13px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -252,8 +233,8 @@
 .navButton,
 .close {
   background: none;
-  border: 2px solid var(--karl-yellow);
-  color: var(--karl-yellow);
+  border: 2px solid #0a0a0a;
+  color: #0a0a0a;
   width: 40px;
   height: 40px;
   font-size: 18px;
@@ -263,8 +244,8 @@
 
 .navButton:hover,
 .close:hover {
-  background: var(--karl-yellow);
-  color: #000;
+  background: #0a0a0a;
+  color: #fff;
 }
 
 .close {
@@ -279,7 +260,7 @@
   position: fixed;
   pointer-events: none;
   border-radius: 50%;
-  border: 3px solid var(--karl-pink);
+  border: 3px solid #0a0a0a;
   background-repeat: no-repeat;
   background-color: #fff;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);

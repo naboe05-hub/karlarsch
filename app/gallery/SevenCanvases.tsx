@@ -110,7 +110,6 @@ export default function SevenCanvases() {
         <button type="button" className={gallery.button} disabled={!introDone} onClick={() => sceneRef.current?.reset()}>
           Reset view
         </button>
-        <span className={gallery.hint}>Drag to turn · scroll or pinch to zoom · tap a canvas to name it</span>
       </div>
     </div>
   );

@@ -1,53 +1,30 @@
-import Image from "next/image";
-import Link from "next/link";
+import Link from 'next/link';
+import ChromeHead from '@/components/ChromeHead';
+import styles from './home.module.css';
 
 export default function Home() {
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        background: "#DFBE21",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        alignItems: "center",
-        padding: "20px",
-      }}
-    >
-      <Image
-        src="/karlarsch-under-construction.png"
-        alt="Karl Arsch Under Construction"
-        width={1400}
-        height={900}
-        preload
-        style={{
-          width: "100%",
-          maxWidth: "1400px",
-          height: "auto",
-        }}
-      />
-      <Link
-        href="/gallery"
-        style={{
-          marginTop: "20px",
-          color: "#D0466D",
-          fontSize: "14px",
-          fontWeight: "bold",
-          letterSpacing: "0.2em",
-        }}
-      >
-        ENTER GALLERY →
-      </Link>
-      <p
-        style={{
-          marginTop: "20px",
-          color: "#D0466D",
-          fontSize: "14px",
-          letterSpacing: "0.2em",
-        }}
-      >
-        © 2026 KARL ARSCH. ALL RIGHTS RESERVED.
-      </p>
-    </main>
+    <div className={styles.page}>
+      <main>
+        <section className={styles.hero}>
+          <div className={styles.headWrap}>
+            <ChromeHead className={styles.head} />
+          </div>
+          <div className={styles.words}>
+            <h1 className={styles.h1}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/karlarsch-wordmark.svg" alt="KARL ARSCH" width={1198} height={601} />
+            </h1>
+            <Link href="/gallery" className={`${styles.caps} ${styles.link} ${styles.cta}`}>
+              Enter gallery →
+            </Link>
+          </div>
+        </section>
+      </main>
+
+      <footer className={`${styles.caps} ${styles.footer}`}>
+        <span>© 2026 Karl Arsch. All rights reserved.</span>
+      </footer>
+    </div>
   );
 }

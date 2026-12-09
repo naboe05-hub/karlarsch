@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/studio-show/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KARL ARSCH STUDIO SHOW</title>
+<meta name="description" content="Walk through KARL ARSCH, a solo exhibition at Watkins 219, Queens University of Charlotte, as a playable 3D room.">
+<style>
+/* VOICE: gallery wall label meets a quiet game HUD; the art is the colour
+   IDEA: the exhibition as a tiny third-person game
+   PICTURE: the room, full screen
+   COLOUR and TYPE: white wall, black ink, one red accent; Archivo
+   LAYOUT: canvas fills the screen, label top-left, controls bottom, touch pad on phones */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap');
+:root{--ink:#111;--paper:rgba(255,255,255,.93);--red:#d0021b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#e9e6df;font:15px/1.45 Archivo,system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+.intro .title,.intro .bar,.intro #joy,.intro #jump{opacity:0;pointer-events:none}
+.title,.bar{transition:opacity .6s}
+#intro{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9vh;cursor:pointer;z-index:3;transition:opacity .6s}
+#intro.gone{opacity:0;pointer-events:none}
+#intro .in{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:#111}
+#intro .it{font:800 clamp(34px,6vw,64px)/1 Archivo,sans-serif;letter-spacing:-.01em}
+#intro .is{font:500 15px Archivo,sans-serif;color:rgba(17,17,17,.6)}
+#intro .ic{margin-top:14px;font:600 14px Archivo,sans-serif;border-bottom:2px solid #111;padding-bottom:3px;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+#intro:focus-visible .ic{outline:2px solid #d0021b;outline-offset:4px}
+.title{position:fixed;top:18px;left:22px;font:800 15px Archivo,sans-serif;letter-spacing:.02em;color:#111;text-decoration:none;z-index:3}
+.bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;font:600 13px Archivo,sans-serif;color:rgba(17,17,17,.45)}
+.bar button{font:inherit;border:0;background:none;color:rgba(17,17,17,.45);padding:12px 2px;cursor:pointer;min-height:44px}
+.bar button[aria-pressed=true]{color:#111;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.bar button:focus-visible{outline:2px solid #d0021b;outline-offset:2px}
+#joy{position:fixed;left:22px;bottom:70px;width:120px;height:120px;border-radius:50%;background:none;border:1.5px solid rgba(17,17,17,.25);display:none;touch-action:none}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(17,17,17,.18)}
+#jump{position:fixed;right:22px;bottom:82px;width:68px;height:68px;border-radius:50%;border:1.5px solid rgba(17,17,17,.25);background:none;color:#111;font:700 12px Archivo;display:none}
+@media (pointer:coarse){#joy,#jump{display:block}}
+dialog#stmt{border:0;padding:0;width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:#fff;color:#111;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog#stmt::backdrop{background:rgba(20,18,15,.45)}
+#stmt .sh{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#fff;border-bottom:1px solid #ddd;font-size:18px}
+#stmt .sh button{font:600 14px Archivo;border:0;background:#111;color:#fff;min-height:40px;padding:0 14px;cursor:pointer}
+#stBody{padding:6px 24px 24px;font-size:16px;line-height:1.6;overflow:auto;max-height:calc(100vh - 120px)}
+#stBody h2{font-size:15px;font-style:italic;margin:14px 0 4px}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#f4f2ee;font:600 15px Archivo;transition:opacity .5s;z-index:5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Playable 3D view of the exhibition room"></canvas>
+<div id="intro" role="button" tabindex="0" aria-label="Enter the exhibition"><div class="in"><span class="it">KARL ARSCH STUDIO SHOW</span><span class="is">Solo exhibition · Watkins 219</span><span class="ic">Click to enter</span></div></div>
+<a class="title" href="/" title="Back to karlarsch.com">KARL ARSCH STUDIO SHOW</a>
+<div class="bar" role="toolbar" aria-label="View">
+  <button id="bFirst" aria-pressed="true">First person</button><span aria-hidden="true">/</span><button id="bThird" aria-pressed="false">Third person</button><span aria-hidden="true">/</span><button id="bOver" aria-pressed="false">Overview</button>
+</div>
+<div id="joy" aria-hidden="true"><div id="knob"></div></div>
+<button id="jump" aria-label="Jump">JUMP</button>
+<dialog id="stmt"><div class="sh"><b>KARL ARSCH</b><button id="stClose" aria-label="Close">Close ✕</button></div><div id="stBody"></div></dialog>
+<div id="load">Loading the room… <span id="pct"></span></div>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { Reflector } from './vendor/Reflector.js';
+import { OrbitControls } from './vendor/OrbitControls.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+{
+// Room measured from the Polycam scan of Watkins 219 (metres)
+const LX=8.65, LZ=6.07, H=3.08, T=0.15;
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xe9e6df);
+const camera=new THREE.PerspectiveCamera(62,1,0.05,100);
+camera.layers.enable(3);
+
+/* ---------- loading ---------- */
+const manager=new THREE.LoadingManager();const pct=document.getElementById('pct');
+manager.onProgress=(u,l,t)=>{pct.textContent=Math.round(l/t*100)+'%'};
+manager.onLoad=()=>{const el=document.getElementById('load');if(!el)return;el.style.opacity=0;setTimeout(()=>el.remove(),600)};
+setTimeout(manager.onLoad,20000);
+const texLoader=new THREE.TextureLoader(manager);
+
+/* ---------- procedural textures ---------- */
+const cnv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const floorTex=cnv(2048,2048,(g,w,h)=>{const pw=w/66;
+  for(let i=0;i<66;i++){let y=-rnd(0,300);while(y<h){const L=rnd(150,700),l=rnd(33,45),hu=rnd(24,31);
+    g.fillStyle=`hsl(${hu},${rnd(38,50)}%,${l}%)`;g.fillRect(i*pw,y,pw,L);
+    for(let k=0;k<6;k++){g.fillStyle=`hsla(${hu},50%,${l-rnd(4,9)}%,.35)`;g.fillRect(i*pw+rnd(0,pw),y,1,L)}
+    g.fillStyle='rgba(40,22,10,.55)';g.fillRect(i*pw,y,pw,2);y+=L}
+    g.fillStyle='rgba(40,22,10,.45)';g.fillRect(i*pw,0,1.5,h)}
+  for(let i=0;i<2400;i++){g.fillStyle=`rgba(255,255,255,${rnd(.15,.5)})`;g.beginPath();g.arc(rnd(0,w),rnd(0,h),rnd(.6,2.6),0,7);g.fill()}
+  const pc=['#2a6bd1','#e33','#25a36b','#f2c230','#7a3fb0','#111'];
+  for(let i=0;i<300;i++){g.fillStyle=pc[i%pc.length];g.globalAlpha=rnd(.4,.9);g.beginPath();g.arc(rnd(0,w),rnd(0,h),rnd(1,3.5),0,7);g.fill()}
+  g.globalAlpha=1});
+floorTex.wrapS=floorTex.wrapT=THREE.RepeatWrapping;floorTex.repeat.set(LX/4,LZ/4);
+const ceilTex=cnv(256,256,(g,w,h)=>{g.fillStyle='#eeebe4';g.fillRect(0,0,w,h);
+  for(let i=0;i<1400;i++){g.fillStyle=`rgba(90,80,70,${rnd(.08,.3)})`;g.fillRect(rnd(0,w),rnd(0,h),rnd(1,2.5),rnd(1,2.5))}
+  g.fillStyle='#d9d5cc';g.fillRect(0,0,w,5);g.fillRect(0,0,5,h)});
+ceilTex.wrapS=ceilTex.wrapT=THREE.RepeatWrapping;ceilTex.repeat.set(LX/0.61,LZ/0.61);
+const winTex=cnv(256,512,(g,w,h)=>{
+  const s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,'#cfe1f2');s.addColorStop(.55,'#eef3f6');s.addColorStop(1,'#c9c4b8');g.fillStyle=s;g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(150,95,75,.55)';g.fillRect(w*.45,h*.4,w*.6,h*.35);
+  g.filter='blur(7px)';
+  for(let i=0;i<70;i++){g.fillStyle=`hsla(${rnd(20,40)},${rnd(35,55)}%,${rnd(45,62)}%,.5)`;g.beginPath();g.arc(rnd(-20,w*.55),rnd(h*.2,h*.75),rnd(10,30),0,7);g.fill()}
+  g.filter='none';
+  g.fillStyle='#f6f4ef';g.fillRect(0,h*.5-8,w,16);g.fillRect(w/2-4,0,8,h*.5);g.fillRect(0,h*.17-3,w,6);g.fillRect(0,h*.33-3,w,6);
+  g.lineWidth=12;g.strokeStyle='#f6f4ef';g.strokeRect(0,0,w,h)});
+const blobTex=cnv(128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(0,0,0,.45)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
+
+/* ---------- materials ---------- */
+const M={
+  wall:new THREE.MeshStandardMaterial({color:0xf3f0ea,roughness:.95}),
+  trim:new THREE.MeshStandardMaterial({color:0xfbfaf6,roughness:.6}),
+  floor:new THREE.MeshStandardMaterial({map:floorTex,roughness:.55}),
+  ceil:new THREE.MeshStandardMaterial({map:ceilTex,roughness:1}),
+  panel:new THREE.MeshBasicMaterial({color:0xffffff}),
+  win:new THREE.MeshBasicMaterial({map:winTex}),
+  dark:new THREE.MeshStandardMaterial({color:0x55524d,roughness:1,side:THREE.BackSide}),
+  hall:new THREE.MeshStandardMaterial({color:0xeee6d3,roughness:1,side:THREE.BackSide,emissive:0x5a5246}),
+  blind:new THREE.MeshStandardMaterial({color:0x9a9a96,roughness:.5,metalness:.3}),
+  rad:new THREE.MeshStandardMaterial({color:0xf2efe8,roughness:.5,metalness:.2}),
+  ply:new THREE.MeshStandardMaterial({color:0xc9a978,roughness:.9}),
+  edge:new THREE.MeshStandardMaterial({color:0xf4f1ea,roughness:.9}),
+  edgeDark:new THREE.MeshStandardMaterial({color:0x151515,roughness:.7}),
+};
+const box=(w,h,d,m,x,y,z,parent=scene)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o};
+
+/* ---------- floor, ceiling, beam ---------- */
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(LX,LZ),M.floor);floor.rotation.x=-Math.PI/2;floor.position.set(LX/2,0,LZ/2);scene.add(floor);
+const ceiling=new THREE.Group();scene.add(ceiling);
+const cp=new THREE.Mesh(new THREE.PlaneGeometry(LX,LZ),M.ceil);cp.rotation.x=Math.PI/2;cp.position.set(LX/2,H,LZ/2);ceiling.add(cp);
+const panels=[[1.6,1.5],[1.6,4.4],[3.4,3.0],[6.6,1.5],[6.6,3.4]];
+for(const [x,z] of panels){const p=new THREE.Mesh(new THREE.PlaneGeometry(0.61,1.22),M.panel);p.rotation.x=Math.PI/2;p.position.set(x,H-0.004,z);ceiling.add(p)}
+for(const [x,z] of [[0.8,3],[2.5,0.9],[2.5,5.1],[3.9,1.6],[6,0.9],[6,4.9],[7.8,2.4]]){const d=new THREE.Mesh(new THREE.CircleGeometry(0.09,24),M.trim);d.rotation.x=Math.PI/2;d.position.set(x,H-0.003,z);ceiling.add(d)}
+box(0.5,0.3,LZ,M.wall,4.83,H-0.15,LZ/2,ceiling);
+
+/* ---------- walls with openings ---------- */
+// room-side face lies on the line (x1,z1)→(x2,z2); n is the inward normal
+function wall(x1,z1,x2,z2,n,openings=[]){
+  const L=Math.hypot(x2-x1,z2-z1),dx=(x2-x1)/L,dz=(z2-z1)/L;
+  const g=new THREE.Group();g.position.set(x1-n[0]*T/2,0,z1-n[1]*T/2);g.rotation.y=-Math.atan2(dz,dx);scene.add(g);
+  const piece=(a,b,y0,y1)=>{if(b-a<1e-3||y1-y0<1e-3)return;box(b-a,y1-y0,T,M.wall,(a+b)/2,(y0+y1)/2,0,g)};
+  const os=[...openings].sort((p,q)=>p.s-q.s);let t=0;
+  for(const o of os){piece(t,o.s,0,H);piece(o.s,o.e,0,o.y0);piece(o.s,o.e,o.y1,H);t=o.e}
+  piece(t,L,0,H);
+  const bb=(a,b)=>{if(b-a>0.01)box(b-a,0.14,0.025,M.trim,(a+b)/2,0.07,T/2+0.012,g)};
+  t=0;for(const o of os){if(o.y0<0.01){bb(t,o.s);t=o.e}}bb(t,L);
+}
+function windowAt(x,z,ry,w,y0,y1){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+  const v=new THREE.Mesh(new THREE.PlaneGeometry(w,y1-y0),M.win);v.position.set(0,(y0+y1)/2,-T+0.02);g.add(v);
+  const c=0.09,f=0.03;
+  box(c,y1-y0+c,f,M.trim,-w/2-c/2,(y0+y1+c)/2,f/2,g);box(c,y1-y0+c,f,M.trim,w/2+c/2,(y0+y1+c)/2,f/2,g);
+  box(w+2*c,c,f,M.trim,0,y1+c/2,f/2,g);
+  box(w+2*c+0.08,0.04,0.17,M.trim,0,y0,0.02,g);box(w+2*c,0.09,0.02,M.trim,0,y0-0.065,0.01,g);
+  box(w,0.06,0.06,M.blind,0,y1-0.05,-0.05,g);
+}
+const SILL=1.33,WTOP=2.88;
+const zWins=[[1.9,.85],[3.15,.85],[5.75,.8],[6.78,.8],[7.93,.8]];
+wall(0,0,LX,0,[0,1],zWins.map(([x,w])=>({s:x-w/2,e:x+w/2,y0:SILL,y1:WTOP})));
+zWins.forEach(([x,w])=>windowAt(x,0,0,w,SILL,WTOP));
+const xWins=[[4.77,.8,1.95,2.84],[2.33,.85,SILL,2.87],[1.27,.85,SILL,2.87]];
+wall(0,LZ,0,0,[1,0],xWins.map(([z,w,y0,y1])=>({s:LZ-z-w/2,e:LZ-z+w/2,y0,y1})));
+xWins.forEach(([z,w,y0,y1])=>windowAt(0,z,Math.PI/2,w,y0,y1));
+const DOOR=[6.15,7.0];
+wall(7.2,LZ,0,LZ,[0,-1],[{s:7.2-DOOR[1],e:7.2-DOOR[0],y0:0,y1:2.1}]);
+wall(7.2,4.07,7.2,LZ,[-1,0]);
+wall(LX,4.07,7.2,4.07,[0,-1]);
+wall(LX,0,LX,4.07,[-1,0],[{s:2.64,e:3.76,y0:0,y1:2.4}]);
+const casing=(x,z,ry,w,h)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+  box(0.08,h+0.08,0.03,M.trim,-w/2-0.04,(h+0.08)/2,0.015,g);box(0.08,h+0.08,0.03,M.trim,w/2+0.04,(h+0.08)/2,0.015,g);box(w+0.16,0.08,0.03,M.trim,0,h+0.04,0.015,g)};
+casing((DOOR[0]+DOOR[1])/2,LZ,Math.PI,DOOR[1]-DOOR[0],2.1);casing(LX,3.2,-Math.PI/2,1.12,2.4);
+const back=new THREE.Mesh(new THREE.BoxGeometry(1.6,2.8,1.9),M.dark);back.position.set(LX+0.15+0.8,1.4,3.2);scene.add(back);
+const hall=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.8,1.6),M.hall);hall.position.set(6.4,1.4,LZ+0.15+0.8);scene.add(hall);
+const leaf=box(0.04,2.05,0.82,M.trim,DOOR[0]+0.03,1.03,LZ+0.6);
+const blockTop=box(LX-7.2,H,LZ-4.07,M.wall,(7.2+LX)/2,H/2,(4.07+LZ)/2);blockTop.visible=false;
+box(0.5,H,0.6,M.wall,4.85,H/2,0.3);box(0.5,H,0.6,M.wall,4.8,H/2,LZ-0.3);
+box(0.52,0.14,0.62,M.trim,4.85,0.07,0.3);box(0.52,0.14,0.62,M.trim,4.8,0.07,LZ-0.3);
+
+/* ---------- radiators, plywood, floor stain ---------- */
+function radiator(x,z,ry,len){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+  const n=Math.round(len/0.062);for(let i=0;i<n;i++)box(0.045,0.62,0.18,M.rad,-len/2+i*0.062+0.03,0.37,0.14,g);
+  box(len,0.03,0.12,M.rad,0,0.07,0.14,g);box(len,0.03,0.12,M.rad,0,0.67,0.14,g);
+  for(const s of [-1,1])box(0.05,0.08,0.18,M.rad,s*(len/2-0.03),0.04,0.14,g)}
+radiator(6.85,0,0,1.3);radiator(0,1.72,Math.PI/2,1.5);
+const ply=box(0.8,0.02,0.6,M.ply,0.5,0.01,LZ-0.45);ply.rotation.y=0.08;
+const stain=cnv(512,256,(g,w,h)=>{for(let i=0;i<60;i++){g.fillStyle=`rgba(25,18,14,${rnd(.05,.18)})`;g.beginPath();g.ellipse(rnd(60,w-60),rnd(50,h-50),rnd(20,90),rnd(10,40),rnd(0,3),0,7);g.fill()}});
+const st=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.2),new THREE.MeshBasicMaterial({map:stain,transparent:true,depthWrite:false}));st.rotation.x=-Math.PI/2;st.rotation.z=Math.PI/2;st.position.set(0.7,0.002,4.2);scene.add(st);
+
+/* ---------- mirror with the I ♥ KARL graphic ---------- */
+const MW=0.9,MH=1.75;
+const mir=new Reflector(new THREE.PlaneGeometry(MW,MH),{textureWidth:1024,textureHeight:2048,color:0xc9ccce,clipBias:0.003});
+mir.camera.layers.enable(2);
+const mg=new THREE.Group();mg.position.set(5.52,0,0.34);mg.rotation.x=-0.13;scene.add(mg);
+mir.position.set(0,MH/2,0);mg.add(mir);
+box(MW+0.01,MH+0.01,0.012,M.edgeDark,0,MH/2,-0.008,mg);
+const lovTex=texLoader.load('art/iloveKarl.png');lovTex.colorSpace=THREE.SRGBColorSpace;
+const lov=new THREE.Mesh(new THREE.PlaneGeometry(0.52,0.52*665/2047),new THREE.MeshBasicMaterial({map:lovTex,transparent:true,polygonOffset:true,polygonOffsetFactor:-2}));
+lov.position.set(0,1.5,0.001);mg.add(lov);
+
+/* ---------- lights ---------- */
+scene.add(new THREE.HemisphereLight(0xffffff,0xa77d55,1.1));
+scene.add(new THREE.AmbientLight(0xffffff,0.55));
+for(const [x,z] of panels){const l=new THREE.PointLight(0xfff6ea,2.0,0,1.1);l.position.set(x,H-0.25,z);scene.add(l)}
+const sun=new THREE.DirectionalLight(0xfff1dc,0.6);sun.position.set(4,6,-5);scene.add(sun);
+
+/* ---------- artworks (high-res, from Noah's photos) ---------- */
+const RX=Math.PI/2,RN=-Math.PI/2,PI=Math.PI;
+const ART=[
+ {id:'redstripe',w:.52,h:.72,p:[7.2,1.95,4.6],ry:RN},
+ {id:'redface',w:.53,h:.71,p:[7.2,1.95,5.35],ry:RN},
+ {id:'textpanel',w:.28,h:.43,p:[4.8,1.6,LZ-0.6],ry:PI,statement:true},
+ {id:'stimme',w:.4,h:.3,p:[4.8,2.09,LZ-0.6],ry:PI,kind:'canvas'},
+ {id:'bigcanvas',w:3.24,h:2.7,p:[2.88,1.55,LZ],ry:PI},
+ {id:'paulaner',w:.59,h:.84,p:[0.92,1.55,LZ],ry:PI},
+ {id:'vicky',w:.42,h:.6,p:[0.34,1.65,LZ],ry:PI},
+ {id:'purplecrowd',w:.58,h:.44,p:[0,2.16,3.97],ry:RX},
+ {id:'bluefigure',w:.44,h:.58,p:[0,2.09,3.38],ry:RX},
+ {id:'bluehand',w:.52,h:.42,p:[0,SILL+.02,2.33],ry:RX,kind:'lean'},
+ {id:'greencrown',w:.52,h:.51,p:[0,SILL+.02,1.27],ry:RX,kind:'lean'},
+ {id:'darkcollage',w:.57,h:.43,p:[0,2.17,0.47],ry:RX},
+ {id:'skull',w:.67,h:.51,p:[0.81,2.19,0],ry:0},
+ {id:'depressed',w:.62,h:.79,p:[1.9,SILL+.02,0],ry:0,kind:'lean'},
+ {id:'orange',w:.68,h:.66,p:[3.15,SILL+.02,0],ry:0,kind:'lean'},
+ {id:'purplefigure',w:.8,h:.58,p:[4.12,2.13,0],ry:0},
+ {id:'tall',w:.36,h:1.07,p:[4.85,1.83,0.6],ry:0,kind:'panel'},
+ {id:'god',w:1.05,h:.66,p:[LX,2.2,0.7],ry:RN},
+ {id:'good',w:.86,h:.64,p:[LX,1.45,0.8],ry:RN},
+ {id:'redfigure',w:.55,h:.7,p:[LX,1.9,1.65],ry:RN},
+ {id:'noah',w:.52,h:.67,p:[LX,1.9,2.3],ry:RN},
+ {id:'yellowblack',w:.56,h:.42,p:[7.55,1.95,4.07],ry:PI},
+ {id:'pinkeyes',w:.54,h:.41,p:[8.25,1.95,4.07],ry:PI},
+];
+const pickables=[];
+for(const a of ART){
+  const g=new THREE.Group();g.position.set(...a.p);g.rotation.y=a.ry;scene.add(g);
+  const kind=a.kind||'paper',d=kind==='paper'||kind==='cloth'?0.004:kind==='panel'?0.04:0.03;
+  const tex=texLoader.load(`art/${a.id}.jpg`);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
+  let mesh;
+  if(kind==='cloth'){
+    mesh=new THREE.Mesh(new THREE.PlaneGeometry(a.w,a.h),new THREE.MeshStandardMaterial({map:tex,transparent:true,alphaTest:0.2,roughness:.9,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.3}));
+    mesh.position.z=0.01;
+  } else {
+    const face=new THREE.MeshStandardMaterial({map:tex,roughness:.85,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:.3});
+    const side=kind==='panel'?M.edgeDark:M.edge;
+    mesh=new THREE.Mesh(new THREE.BoxGeometry(a.w,a.h,d),[side,side,side,side,face,side]);
+    if(kind==='lean'){const ang=0.11;mesh.rotation.x=-ang;mesh.position.set(0,Math.cos(ang)*a.h/2,0.07-Math.sin(ang)*a.h/2)}
+    else mesh.position.set(0,0,d/2+0.003);
+  }
+  g.add(mesh);mesh.userData.art=a;pickables.push(mesh);a.mesh=mesh;
+}
+
+/* ---------- the character: Noah's own rigged MaskCharacter ---------- */
+const player=new THREE.Group();scene.add(player);
+const body=new THREE.Group();player.add(body);
+let mixer=null,curAct=null,headBone=null,charRoot=null;const acts={},skins=[];
+function play(name,fade=0.25,once=false){const a=acts[name];if(!a||curAct===a)return;
+  a.reset();a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=once;a.enabled=true;a.setEffectiveTimeScale(name==='Jump'?1.7:1);a.setEffectiveWeight(1);a.play();
+  if(curAct)curAct.crossFadeTo(a,fade,false);curAct=a}
+manager.itemStart('character');
+new GLTFLoader().load('models/MaskCharacter.glb',g=>{
+    charRoot=g.scene;
+    charRoot.traverse(o=>{
+      if(o.isMesh){o.frustumCulled=false;if(o.isSkinnedMesh)skins.push(o);const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){m.side=THREE.DoubleSide;if('metalness' in m){m.metalness=0;m.roughness=Math.max(m.roughness,.8)}}}
+      if(o.isBone&&/(^|:)Neck$/.test(o.name))headBone=o});
+    body.add(charRoot);mixer=new THREE.AnimationMixer(charRoot);
+    for(const c of g.animations)acts[c.name]=mixer.clipAction(c);
+    play('Idle',0);manager.itemEnd('character');
+  },undefined,e=>{console.error(e);manager.itemEnd('character')});
+// in first person the head (and mask) is hidden from your own eyes, but the mirror still shows it
+const hp=new THREE.Vector3();
+function hideHead(v){if(!headBone)return;headBone.scale.setScalar(v?0.001:1);charRoot.updateMatrixWorld(true)}
+{const mb=mir.onBeforeRender;mir.onBeforeRender=function(...a){const fp=st8.mode==='first'||(st8.mode==='entering'&&ent.t>0.6);if(fp)hideHead(false);mb.apply(this,a);if(fp){hideHead(true);for(const k of skins)k.skeleton.update()}}}
+const blob=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.9),new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false}));
+blob.rotation.x=-Math.PI/2;blob.position.y=0.004;scene.add(blob);
+
+/* ---------- movement & collision ---------- */
+const R=0.24;
+const solids=[[7.2,4.07,LX,LZ],[4.6,0,5.1,0.6],[4.55,LZ-0.6,5.05,LZ],[6.2,0,7.5,0.32],[0,0.97,0.32,2.47],[5.05,0,6.0,0.5]];
+function blocked(x,z,r=R){
+  if(x<r||x>LX-r||z<r||z>LZ-r)return true;
+  for(const [a,b,c,d] of solids){if(x>a-r&&x<c+r&&z>b-r&&z<d+r)return true}
+  return false;
+}
+const st8={x:6.3,z:5.2,y:0,vy:0,head:0,yaw:0.75,pitch:0,dist:3.1,phase:0,speed:0,mode:'first',fly:null};st8.head=st8.yaw+Math.PI;
+const keys={};
+addEventListener('keydown',e=>{if(stmt.open)return;const k=e.key.toLowerCase();if(st8.mode==='intro'||st8.mode==='entering'){if(k==='enter'||k===' '){e.preventDefault();enterRoom()}return}if(e.target.closest&&e.target.closest('button'))return;keys[k]=true;
+  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
+  if(k===' ')jump();if(k==='1')st8.emote='Wave';if(k==='2')st8.emote='Dance';if(k==='v')setMode(st8.mode==='first'?'third':'first')});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+function jump(){if(st8.y<=0.001){st8.vy=3.7}}
+document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+// look by dragging
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{if(st8.mode!=='first'&&st8.mode!=='third')return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;st8.yaw-=(e.clientX-drag.x)*0.005;st8.pitch+=(e.clientY-drag.y)*0.004*(st8.mode==='first'?-1:1);
+  st8.pitch=Math.max(st8.mode==='first'?-1.35:-0.15,Math.min(st8.mode==='first'?1.2:1.15,st8.pitch));drag.x=e.clientX;drag.y=e.clientY;st8.fly=null});
+canvas.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6)pick(e)});
+canvas.addEventListener('click',e=>{if(st8.mode==='over')pick(e)});
+canvas.addEventListener('wheel',e=>{if(st8.mode!=='third')return;e.preventDefault();st8.dist=Math.max(1.2,Math.min(5,st8.dist+e.deltaY*0.002))},{passive:false});
+// touch joystick
+const joy=document.getElementById('joy'),knob=document.getElementById('knob');const stick={x:0,y:0,id:null};
+joy.addEventListener('pointerdown',e=>{stick.id=e.pointerId;joy.setPointerCapture(e.pointerId);moveStick(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===stick.id)moveStick(e)});
+const endStick=()=>{stick.id=null;stick.x=stick.y=0;knob.style.transform=''};
+joy.addEventListener('pointerup',endStick);joy.addEventListener('pointercancel',endStick);
+function moveStick(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+60),dy=e.clientY-(r.top+60);const m=Math.hypot(dx,dy);if(m>45){dx*=45/m;dy*=45/m}
+  stick.x=dx/45;stick.y=dy/45;knob.style.transform=`translate(${dx}px,${dy}px)`}
+
+/* ---------- picking + tour ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function pick(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera);
+  const hit=ray.intersectObjects(pickables,false)[0];if(hit)goTo(ART.indexOf(hit.object.userData.art))}
+let cur=-1;const count={set textContent(v){}};
+const STATEMENT=["What does that even mean?", "Honestly, I haven't really figured that out myself.", "It started with a joke. My old coach would call me Karl Arsch because of the way I dressed, I had really long hair at the time, which would always be all over the place. I really did look like Karl Arsch. For understanding: Karl Arsch is an german expression for someone who is just a bum, jackass, Idiot, Joe Nobody... you get the point. From that day on, it just kinda stuck with me. I started tagging and using that name more and more. Then I started spraying my first walls, just using KARL most of the time.", "It keept developing in my head, but it didn't really had a deeper meaning to it. I mean, I think it describes me pretty well, and that's why I stuck with it. Something in me wants to see a bum getting somewhere. At the same time, by doing more and more, I just fell in love with creating.", "We are so focused these days on big names, especially in the art world. The work itself gets pushed into the background, and it becomes more and more about a name.", "I think I do art because I love it. I get lost sometimes, I forget who I am, I feel down, or I just get bored.", "Then I throw myself in front of the first thing I can find and draw or paint on it. It has helped me a lot to find myself and to be okay with myself.", "Or, to put it differently, sometimes I forget who I am, and then I make art.", "Yeah I know how kitchy that sounds.", "I am grateful for art because it has taught me things about myself that I didn't even know.", "Of course, I would like to say that I just do art simply because of the joy of creating. But there is also a part of me that wants to see that bum, „KARL ARSCH“, at the top.", "It's just something in me. Whatever I do, I want to become great or the best at it. It's the same with art, except that I don't want to lose myself in trying to become someone famous or next big name.", "That's why I think I've kept this name. It's a reminder of why I started with all of this. It reminds me of who I am.", "But don't get me wrong. If I make it somewehre, I will throw up some middle fingers and scream \"KARL ARSCH MADE IT\"", "I just truly love making art, and all I really want is to be in a position where I can keep creating, where I can afford to do that. I believe that if you pursue what you love and work hard on it, it will work out. And if it doesn't, you're just not there yet.", "The world is a big, confusing place, and it's so easy to get lost in it. You didn't ask to be born, but here you are. You grow up, and all your life you get told by other people what to do. Why? Nobody really knows.", "But I think we all know what we want to do. We're just scared of doing it. We're scared of failing and scared of what other people will think of us.", "Just be yourself and do what you love.", "Shoot for the moon or just make one person smile. It doesn't matter. There is no right or wrong way to do it. Do it your way. What's the problem with that?", "Okay, that's enough words.", "Peace out!"];
+const stmt=document.getElementById('stmt'),stBody=document.getElementById('stBody');
+STATEMENT.forEach((line,i)=>{const el=document.createElement(i===0?'h2':'p');el.textContent=line;stBody.appendChild(el)});
+document.getElementById('stClose').onclick=()=>stmt.close();
+function showStatement(){try{stmt.showModal()}catch(e){stmt.setAttribute('open','')}for(const k in keys)keys[k]=false}
+function goTo(i){
+  cur=(i+ART.length)%ART.length;const a=ART[cur];count.textContent=`${cur+1} / ${ART.length}`;
+  if(a.statement)setTimeout(showStatement,matchMedia('(prefers-reduced-motion: reduce)').matches?0:1250);
+  if(st8.mode==='over')setMode('third');
+  const c=new THREE.Vector3();a.mesh.getWorldPosition(c);const n=new THREE.Vector2(Math.sin(a.ry),Math.cos(a.ry));
+  let d=Math.max(1.1,Math.max(a.w,a.h)*0.8+0.7),tx=c.x+n.x*d,tz=c.z+n.y*d;
+  for(let k=0;k<20&&blocked(tx,tz);k++){d+=0.15;tx=c.x+n.x*d;tz=c.z+n.y*d}
+  tx=Math.max(R+.05,Math.min(LX-R-.05,tx));tz=Math.max(R+.05,Math.min(LZ-R-.05,tz));
+  const head=Math.atan2(c.x-tx,c.z-tz);let yaw=head+Math.PI;
+  const wrap=(a0,a1)=>a0+Math.atan2(Math.sin(a1-a0),Math.cos(a1-a0));
+  st8.fly={t:0,fx:st8.x,fz:st8.z,tx,tz,y0:st8.yaw,y1:wrap(st8.yaw,yaw),h0:st8.head,h1:wrap(st8.head,head),p0:st8.pitch,p1:st8.mode==='first'?Math.atan2(c.y-1.62,d)*1:0.12};
+}
+
+/* ---------- views ---------- */
+const orbit=new OrbitControls(camera,canvas);orbit.enabled=false;orbit.maxPolarAngle=Math.PI*0.47;orbit.minDistance=2;orbit.maxDistance=24;orbit.zoomSpeed=1.2;orbit.enableDamping=true;
+function setMode(m){
+  if(m==='first'&&st8.mode!=='first'&&st8.mode!=='entering')st8.pitch=0;
+  if(m==='third'&&st8.mode==='first')st8.pitch=0.28;
+  st8.mode=m;const top=m==='over'||m==='intro'||m==='entering';
+  for(const [id,v] of [['bThird','third'],['bFirst','first'],['bOver','over']])document.getElementById(id).setAttribute('aria-pressed',m===v);
+  ceiling.visible=!top;blockTop.visible=top;back.visible=hall.visible=leaf.visible=!top;
+  orbit.enabled=m==='over';orbit.autoRotate=m==='intro';orbit.autoRotateSpeed=0.55;
+  document.body.classList.toggle('intro',m==='intro'||m==='entering');
+  camera.layers.disable(2);camera.layers.disable(3);camera.layers.enable(m==='first'?3:2);
+  if(m==='over'){camera.position.set(LX/2-0.5,7,LZ+4.2);orbit.target.set(LX/2,0.6,LZ/2);orbit.update()}
+  if(m==='intro'){camera.position.set(LX/2-1.2,8.6,-3.6);orbit.target.set(LX/2,-0.6,LZ/2-0.3);orbit.update()}
+}
+// intro: the overview is the cover; clicking flies you down into the room
+const intro=document.getElementById('intro');const ent={t:0,p:new THREE.Vector3(),q:new THREE.Quaternion()};
+function enterRoom(){if(st8.mode!=='intro')return;intro.classList.add('gone');ent.t=0;ent.p.copy(camera.position);ent.q.copy(camera.quaternion);st8.pitch=0;setMode('entering')}
+intro.addEventListener('click',enterRoom);intro.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enterRoom()}});
+document.getElementById('bThird').onclick=()=>setMode('third');
+document.getElementById('bFirst').onclick=()=>setMode('first');
+document.getElementById('bOver').onclick=()=>setMode('over');
+
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+if(location.hash==='#play'){intro.classList.add('gone');setMode('first')}else setMode('intro');
+
+/* ---------- loop ---------- */
+const clock=new THREE.Clock();const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tgt=new THREE.Vector3(),camPos=new THREE.Vector3();
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),0.05);
+  if(st8.mode==='first'||st8.mode==='third'){
+    let f=0,s=0;
+    if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;if(keys.a||keys.arrowleft)s-=1;if(keys.d||keys.arrowright)s+=1;
+    f-=stick.y;s+=stick.x;
+    const m=Math.min(1,Math.hypot(f,s));
+    const run=keys.shift?2.0:1;let want=m*1.55*run;
+    if(m>0.05){st8.fly=null;
+      const fx=-Math.sin(st8.yaw),fz=-Math.cos(st8.yaw),rx=Math.cos(st8.yaw),rz=-Math.sin(st8.yaw);
+      let mx=fx*f+rx*s,mz=fz*f+rz*s;const ml=Math.hypot(mx,mz);mx/=ml;mz/=ml;
+      const nx=st8.x+mx*want*dt,nz=st8.z+mz*want*dt;
+      if(!blocked(nx,st8.z))st8.x=nx;if(!blocked(st8.x,nz))st8.z=nz;
+      const th=Math.atan2(mx,mz);let dh=Math.atan2(Math.sin(th-st8.head),Math.cos(th-st8.head));
+      st8.head+=dh*Math.min(1,dt*(st8.mode==='first'?30:10));
+    } else want=0;
+    if(st8.fly){const F=st8.fly;F.t=Math.min(1,F.t+dt/(reduce?0.01:1.2));const e=F.t<.5?2*F.t*F.t:1-(-2*F.t+2)**2/2;
+      const px=st8.x,pz=st8.z;st8.x=F.fx+(F.tx-F.fx)*e;st8.z=F.fz+(F.tz-F.fz)*e;st8.yaw=F.y0+(F.y1-F.y0)*e;st8.head=F.h0+(F.h1-F.h0)*e;st8.pitch=F.p0+(F.p1-F.p0)*e;
+      want=Math.hypot(st8.x-px,st8.z-pz)/Math.max(dt,1e-4);if(F.t>=1)st8.fly=null}
+    if(st8.mode==='first')st8.head=st8.yaw+Math.PI;
+    st8.speed+=(want-st8.speed)*Math.min(1,dt*8);
+    // jump physics
+    st8.vy-=9.8*dt;st8.y=Math.max(0,st8.y+st8.vy*dt);if(st8.y===0)st8.vy=Math.max(0,st8.vy);
+    const air=Math.min(1,st8.y*4);
+    if(mixer){
+      if(st8.y>0.02||st8.vy>0)play('Jump',0.1,true);
+      else if(st8.speed>0.25){st8.emote=null;play('Walk',0.2);acts.Walk&&acts.Walk.setEffectiveTimeScale(Math.max(0.75,st8.speed/1.45))}
+      else if(st8.emote)play(st8.emote,0.3);
+      else play('Idle',0.3);
+      mixer.update(dt);
+    }
+    player.position.set(st8.x,st8.y,st8.z);player.rotation.y=st8.head;
+    blob.position.x=st8.x;blob.position.z=st8.z;blob.scale.setScalar(1-Math.min(0.5,st8.y*0.6));
+    if(st8.mode==='first'){
+      {player.updateMatrixWorld(true);if(headBone)headBone.getWorldPosition(hp);else hp.set(st8.x,st8.y+1.5,st8.z);
+       const lk=Math.max(0,-st8.pitch);const fw=0.12-0.04*lk;camera.position.set(hp.x-Math.sin(st8.yaw)*fw,hp.y+0.19,hp.z-Math.cos(st8.yaw)*fw);}
+      camera.rotation.set(st8.pitch,st8.yaw,0,'YXZ');
+    } else {
+      tgt.set(st8.x,st8.y+1.45,st8.z);
+      const cp=Math.cos(st8.pitch),sp=Math.sin(st8.pitch);
+      const dx=Math.sin(st8.yaw)*cp,dy=sp,dz=Math.cos(st8.yaw)*cp;
+      let d=0.3;for(;d<st8.dist;d+=0.05){const x=tgt.x+dx*d,y=tgt.y+dy*d,z=tgt.z+dz*d;if(blocked(x,z,0.1)||y>H-0.1||y<0.15)break}
+      d=Math.max(0.3,d-0.05);
+      camPos.set(tgt.x+dx*d,tgt.y+dy*d,tgt.z+dz*d);camera.position.lerp(camPos,Math.min(1,dt*12));
+      camera.lookAt(tgt);
+    }
+  } else {
+    if(st8.mode!=='entering')orbit.update();
+    if(mixer){play('Idle',0.3);mixer.update(dt)}
+    player.position.set(st8.x,st8.y,st8.z);player.rotation.y=st8.head;
+    if(st8.mode==='entering'){
+      ent.t=Math.min(1,ent.t+dt/(reduce?0.01:1.8));const e=1-Math.pow(1-ent.t,3);
+      player.updateMatrixWorld(true);if(headBone)headBone.getWorldPosition(hp);else hp.set(st8.x,1.5,st8.z);
+      const tp=new THREE.Vector3(hp.x-Math.sin(st8.yaw)*0.12,hp.y+0.19,hp.z-Math.cos(st8.yaw)*0.12);
+      const tq=new THREE.Quaternion().setFromEuler(new THREE.Euler(st8.pitch,st8.yaw,0,'YXZ'));
+      camera.position.lerpVectors(ent.p,tp,e);camera.quaternion.slerpQuaternions(ent.q,tq,e);
+      if(ent.t>=1){setMode('first');ceiling.visible=true}
+      else if(e>0.55){ceiling.visible=true;blockTop.visible=false;back.visible=hall.visible=leaf.visible=true}
+    }
+  }
+  hideHead(st8.mode==='first'||(st8.mode==='entering'&&ent.t>0.6));
+  renderer.render(scene,camera);
+});
+}
+</script>
+</body>
+</html>
