@@ -1,0 +1,392 @@
+/* Sunday in the Park with George. From the Figma case study:
+   off-white page, Archivo throughout, Instrument Serif italic for the quote,
+   heading column 360 + text column 760 inside 1200, thin rules (#dbd9d4).
+   The Chromolume section is dark (#131211). */
+
+.page {
+  --ink: #141413;
+  --muted: #5f5d58; /* Figma #6b6963, a touch darker for contrast on small text */
+  --rule: #dbd9d4;
+  --paper: #f5f3ee;
+  --pad: clamp(20px, 8.3vw, 120px);
+  --col: 1200px; /* widest anything gets */
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100dvh;
+  overflow-x: clip;
+  font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+}
+
+.page a {
+  color: inherit;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  padding: clamp(40px, 6vw, 88px) var(--pad) 0;
+  max-width: calc(var(--col) + 2 * var(--pad));
+  margin: 0 auto;
+}
+
+.title {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(48px, 7.2vw, 104px);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+
+.lede {
+  margin: 28px 0;
+  max-width: 840px;
+  font-size: clamp(19px, 1.7vw, 24px);
+  line-height: 1.45;
+}
+
+/* ---------- Two-column rows ---------- */
+.row {
+  padding: clamp(56px, 7.8vw, 112px) var(--pad) 0;
+  max-width: calc(var(--col) + 2 * var(--pad));
+  margin: 0 auto;
+}
+
+.row > .rowGrid {
+  border-top: 1px solid var(--rule);
+  padding-top: clamp(32px, 4vw, 56px);
+}
+
+.rowGrid {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 760px);
+  gap: 24px 80px;
+  justify-content: space-between;
+}
+
+.h2 {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(28px, 2.65vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.h3 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.body p {
+  margin: 0 0 20px;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.body p:last-child {
+  margin-bottom: 0;
+}
+
+.quote {
+  margin: 0 0 16px;
+}
+
+.quote p {
+  margin: 0;
+  font-family: var(--font-instrument-serif), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(38px, 3.9vw, 56px) !important;
+  line-height: 1.05 !important;
+}
+
+/* ---------- Facts ---------- */
+.facts,
+.credits dl {
+  margin: 0;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 24px;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.fact dt {
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--muted);
+  padding-top: 2px;
+}
+
+.fact dd {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+/* ---------- Figures ---------- */
+.wide {
+  padding: clamp(40px, 4vw, 56px) var(--pad) 0;
+  max-width: calc(var(--col) + 2 * var(--pad));
+  margin: 0 auto;
+}
+
+.figure {
+  margin: 0;
+}
+
+.figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+
+.figure figcaption,
+.panels figcaption {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.pairPosterDot {
+  display: grid;
+  grid-template-columns: 545fr 631fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.three {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* Process rounds: picture 760, text 400 */
+.rounds {
+  display: grid;
+  gap: clamp(48px, 6vw, 88px);
+  padding: 56px var(--pad) 0;
+  max-width: calc(var(--col) + 2 * var(--pad));
+  margin: 0 auto;
+}
+
+/* Zig-zag: picture left / text right, then the other way round. */
+.round {
+  display: grid;
+  grid-template-columns: 7fr 4fr;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+
+.round:nth-child(even) {
+  grid-template-columns: 4fr 7fr;
+}
+
+.round:nth-child(even) > .figure {
+  order: 2;
+}
+
+/* A transparent cut-out: no frame, no crop, a soft shadow under the object. */
+.round .figure[data-cutout="true"] {
+  display: flex;
+  justify-content: center;
+}
+
+.round .figure[data-cutout="true"] img {
+  width: auto;
+  max-width: 100%;
+  height: clamp(320px, 38vw, 480px);
+  aspect-ratio: auto;
+  object-fit: contain;
+  border-radius: 0;
+  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.18));
+}
+
+/* every development image in the same 760 × 428 frame, as in Figma */
+.round .figure:not([data-cutout]) img {
+  aspect-ratio: 760 / 428;
+  object-fit: cover;
+}
+
+.roundTitle {
+  margin: 0 0 12px;
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.round p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+/* Lightbox before / after */
+.panels {
+  margin: 0;
+  text-align: center;
+}
+
+.panelPair {
+  display: flex;
+  justify-content: center;
+  gap: clamp(24px, 5vw, 64px);
+}
+
+.panels img {
+  display: block;
+  width: clamp(80px, 10.4vw, 150px);
+  height: auto;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.six {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 19px;
+  margin-top: 56px;
+}
+
+.six img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 184 / 245;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 2px;
+}
+
+/* ---------- The dark Chromolume section ---------- */
+.dark {
+  margin-top: clamp(80px, 8vw, 112px);
+  background: #131211;
+  color: #edebe3;
+}
+
+.darkInner {
+  display: grid;
+  gap: 48px;
+  padding: clamp(64px, 7.8vw, 112px) var(--pad);
+  max-width: calc(var(--col) + 2 * var(--pad));
+  margin: 0 auto;
+}
+
+/* ---------- Who did what ---------- */
+.whoDidWhat {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding-top: clamp(80px, 8vw, 112px);
+}
+
+.box {
+  border: 1px solid var(--rule);
+  background: #fff;
+  border-radius: 2px;
+  padding: 32px;
+}
+
+.box h3 {
+  margin: 0 0 14px;
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.box ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 14px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.takeaways {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+.takeaways li::before {
+  content: "– ";
+}
+
+/* ---------- Credits ---------- */
+.credits {
+  padding: clamp(56px, 4vw, 56px) var(--pad) 0;
+  max-width: calc(var(--col) + 2 * var(--pad));
+  margin: 0 auto;
+}
+
+.creditsTitle {
+  margin: 0 0 12px;
+  font-weight: 600;
+  font-size: 24px;
+}
+
+.credits .fact {
+  grid-template-columns: 336px 1fr;
+}
+
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1100px) {
+  .rowGrid {
+    grid-template-columns: 1fr;
+  }
+  .round,
+  .round:nth-child(even) {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .round:nth-child(even) > .figure {
+    order: 0;
+  }
+  .credits .fact {
+    grid-template-columns: 160px 1fr;
+  }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 760px) {
+  .title br {
+    display: none;
+  }
+  .pairPosterDot,
+  .three,
+  .whoDidWhat {
+    grid-template-columns: 1fr;
+  }
+  .six {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .fact,
+  .credits .fact {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .box {
+    padding: 24px;
+  }
+}
+
+@media print {
+  .page {
+    background: #fff;
+  }
+  .dark {
+    break-inside: avoid;
+  }
+}

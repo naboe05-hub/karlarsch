@@ -18,8 +18,9 @@ export type Category = {
   year?: string; // optional
   // "wall" = flat works on the wall, "3d" = the 3D viewer,
   // "room" = a separate page outside the gallery, opened from its pile (see href)
-  kind: "wall" | "3d" | "room";
-  href?: string; // only for "room": where the pile leads
+  // "design" = the Design Work section, with its own pages in app/gallery/design-work/
+  kind: "wall" | "3d" | "room" | "design";
+  href?: string; // only for "room" and "design": where the pile leads
   description?: string; // optional, one short sentence
 };
 
@@ -27,8 +28,8 @@ export const categories: Category[] = [
   { slug: "printmaking-multimedia", title: "Printmaking & Multimedia", year: "2026", kind: "wall" },
   { slug: "seven-canvases", title: "Seven Canvases", year: "2026", kind: "3d" },
   { slug: "experimental-study", title: "Experimental Study", year: "2026", kind: "wall" },
-  { slug: "design-work", title: "Design Work", kind: "wall" },
-  { slug: "photography-digital", title: "Photography & Digital", kind: "wall" },
+  { slug: "design-work", title: "Design Work", year: "2026", kind: "design", href: "/gallery/design-work" },
+  { slug: "photography-digital", title: "Photography", kind: "wall" },
   // The playable 3D room in public/studio-show/
   { slug: "studio-show", title: "KARL ARSCH Studio Show", year: "2026", kind: "room", href: "/studio-show" },
 ];

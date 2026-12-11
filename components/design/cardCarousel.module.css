@@ -1,0 +1,88 @@
+.wrap:focus-visible {
+  outline: 3px solid #121212;
+  outline-offset: 4px;
+}
+
+.wrap {
+  /* card height; landscape cards are 1.5× as wide */
+  --h: clamp(150px, 23vw, 330px);
+  --r: calc(var(--h) * 1.9); /* radius of the ring */
+  padding: 16px 0 8px;
+}
+
+.stage {
+  height: calc(var(--h) * 2.05);
+  padding-top: calc(var(--h) * 0.2);
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  perspective: calc(var(--h) * 7);
+  perspective-origin: 50% 30%;
+  cursor: grab;
+  touch-action: pan-y; /* vertical scrolling still works, sideways spins */
+  user-select: none;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.ring {
+  --turn: 0deg;
+  position: relative;
+  width: 0;
+  height: var(--h);
+  transform-style: preserve-3d;
+  transform: rotateX(-10deg) rotateY(var(--turn));
+}
+
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  height: var(--h);
+  width: calc(var(--h) * 2 / 3);
+  translate: -50% 0;
+  transform: rotateY(calc(var(--i) * 360deg / var(--count))) translateZ(var(--r));
+  backface-visibility: hidden;
+}
+
+.card[data-landscape="true"] {
+  width: calc(var(--h) * 1.5);
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+
+/* On paper: the four cards side by side, flat. */
+@media print {
+  .stage {
+    height: auto;
+    perspective: none;
+  }
+  .ring {
+    width: 100%;
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    transform: none;
+  }
+  .card[data-copy] {
+    display: none;
+  }
+  .card {
+    position: static;
+    width: auto;
+    height: auto;
+    translate: none;
+    transform: none;
+  }
+}

@@ -1,0 +1,51 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* The frames lie exactly on top of each other. */
+.frames {
+  display: grid;
+  width: min(100%, 400px);
+}
+
+.frame {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.frame[data-current="true"] {
+  opacity: 1;
+}
+
+.slider {
+  width: 140px;
+  accent-color: #141413;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    transition: none;
+  }
+}
+
+@media print {
+  .frames {
+    width: 100%;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .frame {
+    grid-area: auto;
+    opacity: 1;
+  }
+  .slider {
+    display: none;
+  }
+}

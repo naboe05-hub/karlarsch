@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Artwork } from "@/lib/artworks";
 import type { Category } from "@/lib/categories";
+import { designPileImages, designPileObject } from "@/lib/designWork";
+import type { StaticImageData } from "next/image";
 import { seededRandom, seedFrom } from "@/lib/seededRandom";
 import sevenCanvasesPile from "@/public/seven-canvases/pile-table.png";
 import styles from "./table.module.css";
@@ -17,10 +19,15 @@ type Sheet =
   | { kind: "art"; art: Artwork }
   | { kind: "still" } // a rendered picture of a 3D pile (Seven Canvases)
   | { kind: "cover" } // the overview picture of the studio show room
+  | { kind: "image"; image: StaticImageData } // a printed piece from Design Work
+  | { kind: "object"; image: StaticImageData } // a cut-out object lying on top (the Chromolume)
   | { kind: "blank" };
 
 function sheetsFor(category: Category, works: Artwork[]): Sheet[] {
   if (category.kind === "room") return [{ kind: "cover" }];
+  if (category.kind === "design") {
+    return [{ kind: "object", image: designPileObject }, ...designPileImages.map((image): Sheet => ({ kind: "image", image }))];
+  }
   if (category.kind === "3d") {
     // Rendered from the 3D model, see scripts/render-seven-canvases-pile.mjs.
     return [{ kind: "still" }];
@@ -33,6 +40,7 @@ function sheetsFor(category: Category, works: Artwork[]): Sheet[] {
 
 function countLabel(category: Category, works: Artwork[]) {
   if (category.kind === "room") return "3D room";
+  if (category.kind === "design") return "2 projects";
   if (category.kind === "3d") return "3D piece";
   if (works.length === 0) return "Coming soon";
   return works.length === 1 ? "1 work" : `${works.length} works`;
@@ -66,7 +74,8 @@ export default function Pile({ category, works }: { category: Category; works: A
           const isTop = i === sheets.length - 1;
           const landscape =
             sheet.kind === "cover" ||
-            (sheet.kind === "art" && sheet.art.image.width > sheet.art.image.height);
+            (sheet.kind === "art" && sheet.art.image.width > sheet.art.image.height) ||
+            (sheet.kind === "image" && sheet.image.width > sheet.image.height);
           return (
             <div
               key={i}
@@ -75,7 +84,8 @@ export default function Pile({ category, works }: { category: Category; works: A
               data-landscape={landscape}
               style={
                 {
-                  "--rotate": `${((random() - 0.5) * 14).toFixed(2)}deg`,
+                  // (an object like the Chromolume stands almost upright)
+                  "--rotate": sheet.kind === "object" ? "-4deg" : `${((random() - 0.5) * 14).toFixed(2)}deg`,
                   "--x": `${((random() - 0.5) * 14).toFixed(1)}px`,
                   // Every sheet lies 3px higher than the one below it,
                   // so a pile with more works is visibly taller.
@@ -88,6 +98,12 @@ export default function Pile({ category, works }: { category: Category; works: A
               {/* The top sheets are what you see first, so load them right away. */}
               {sheet.kind === "art" && (
                 <Image src={sheet.art.image} alt="" sizes="250px" loading={isTop ? "eager" : "lazy"} draggable={false} />
+              )}
+              {sheet.kind === "object" && (
+                <Image src={sheet.image} alt="" sizes="200px" loading="eager" draggable={false} />
+              )}
+              {sheet.kind === "image" && (
+                <Image src={sheet.image} alt="" sizes="250px" loading={isTop ? "eager" : "lazy"} draggable={false} />
               )}
               {sheet.kind === "still" && (
                 <Image src={sevenCanvasesPile} alt="" sizes="300px" loading="eager" draggable={false} />

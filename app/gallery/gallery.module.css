@@ -31,6 +31,29 @@
   text-decoration: underline;
 }
 
+/* Design Work pages aren't inside .page, so their header brings the caps along */
+.designHeader {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #0a0a0a;
+}
+
+/* Design Work case studies: the category name on the right links back to its pile */
+.crumb {
+  color: inherit;
+  text-decoration: none;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-size: 14px;
+}
+
+.crumb:hover,
+.crumb:focus-visible {
+  text-decoration: underline;
+}
+
 /* Phones: smaller header so "← Back to the table" and the title each fit on one line. */
 @media (max-width: 600px) {
   .header {

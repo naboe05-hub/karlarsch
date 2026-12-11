@@ -12,10 +12,11 @@ import styles from "../gallery.module.css";
 // Whatever is in the address arrives in `params.category`.
 
 // Build one page per category ahead of time, when the site is built.
-// A "room" has its own page outside the gallery, so it gets none here.
+// A "room" has its own page outside the gallery, and "design" has its own
+// folder (app/gallery/design-work/), so neither gets a page here.
 export function generateStaticParams() {
   return categories
-    .filter((category) => category.kind !== "room")
+    .filter((category) => category.kind !== "room" && category.kind !== "design")
     .map((category) => ({ category: category.slug }));
 }
 
@@ -30,7 +31,7 @@ export async function generateMetadata(props: PageProps<"/gallery/[category]">):
 export default async function CollectionPage(props: PageProps<"/gallery/[category]">) {
   const { category: slug } = await props.params;
   const category = getCategory(slug);
-  if (!category || category.kind === "room") notFound();
+  if (!category || category.kind === "room" || category.kind === "design") notFound();
 
   const works = artworksInCategory(category.slug);
 
