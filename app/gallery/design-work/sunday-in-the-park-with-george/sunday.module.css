@@ -1,392 +1,290 @@
-/* Sunday in the Park with George. From the Figma case study:
-   off-white page, Archivo throughout, Instrument Serif italic for the quote,
-   heading column 360 + text column 760 inside 1200, thin rules (#dbd9d4).
-   The Chromolume section is dark (#131211). */
+/* Sunday in the Park with George — the website version: pictures first.
+   Off-white paper, Archivo, a 12-column grid for loose, overlapping layouts.
+   The final Chromolume sits in a dark section (#131211). */
 
 .page {
   --ink: #141413;
-  --muted: #5f5d58; /* Figma #6b6963, a touch darker for contrast on small text */
-  --rule: #dbd9d4;
+  --muted: #5f5d58;
   --paper: #f5f3ee;
   --pad: clamp(20px, 8.3vw, 120px);
-  --col: 1200px; /* widest anything gets */
   background: var(--paper);
   color: var(--ink);
   min-height: 100dvh;
   overflow-x: clip;
   font-family: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  transition: background-color 1.4s ease, color 1.4s ease;
 }
 
-.page a {
-  color: inherit;
+/* House lights down: from the Chromolume on, the whole page is the theatre. */
+.page[data-lights="down"] {
+  background: #131211;
+  color: #edebe3;
 }
 
-/* ---------- Hero ---------- */
+.pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+
+/* ---------- Title ---------- */
 .hero {
   padding: clamp(40px, 6vw, 88px) var(--pad) 0;
-  max-width: calc(var(--col) + 2 * var(--pad));
+  max-width: calc(1200px + 2 * var(--pad));
   margin: 0 auto;
 }
 
 .title {
   margin: 0;
   font-weight: 600;
-  font-size: clamp(48px, 7.2vw, 104px);
-  line-height: 0.96;
+  font-size: clamp(56px, 10vw, 150px);
+  line-height: 0.92;
   letter-spacing: -0.04em;
 }
 
 .lede {
-  margin: 28px 0;
-  max-width: 840px;
+  margin: 28px 0 0;
+  max-width: 640px;
   font-size: clamp(19px, 1.7vw, 24px);
   line-height: 1.45;
 }
 
-/* ---------- Two-column rows ---------- */
-.row {
-  padding: clamp(56px, 7.8vw, 112px) var(--pad) 0;
-  max-width: calc(var(--col) + 2 * var(--pad));
-  margin: 0 auto;
+/* ---------- Stage photo: almost edge to edge ---------- */
+.stage {
+  margin: clamp(48px, 6vw, 88px) clamp(20px, 4vw, 64px) 0;
 }
 
-.row > .rowGrid {
-  border-top: 1px solid var(--rule);
-  padding-top: clamp(32px, 4vw, 56px);
-}
-
-.rowGrid {
+/* ---------- Poster + Dot, side by side and offset ---------- */
+.posterDot {
   display: grid;
-  grid-template-columns: 360px minmax(0, 760px);
-  gap: 24px 80px;
-  justify-content: space-between;
-}
-
-.h2 {
-  margin: 0;
-  font-weight: 600;
-  font-size: clamp(28px, 2.65vw, 38px);
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-}
-
-.h3 {
-  margin: 0;
-  font-weight: 600;
-  font-size: 24px;
-  line-height: 1.2;
-}
-
-.body p {
-  margin: 0 0 20px;
-  font-size: 18px;
-  line-height: 1.65;
-}
-
-.body p:last-child {
-  margin-bottom: 0;
-}
-
-.quote {
-  margin: 0 0 16px;
-}
-
-.quote p {
-  margin: 0;
-  font-family: var(--font-instrument-serif), Georgia, serif;
-  font-style: italic;
-  font-size: clamp(38px, 3.9vw, 56px) !important;
-  line-height: 1.05 !important;
-}
-
-/* ---------- Facts ---------- */
-.facts,
-.credits dl {
-  margin: 0;
-}
-
-.fact {
-  display: grid;
-  grid-template-columns: 160px 1fr;
+  grid-template-columns: repeat(12, 1fr);
   gap: 24px;
-  padding: 16px 0;
-  border-top: 1px solid var(--rule);
-}
-
-.fact dt {
-  font-weight: 500;
-  font-size: 15px;
-  color: var(--muted);
-  padding-top: 2px;
-}
-
-.fact dd {
-  margin: 0;
-  font-size: 17px;
-  line-height: 1.5;
-}
-
-/* ---------- Figures ---------- */
-.wide {
-  padding: clamp(40px, 4vw, 56px) var(--pad) 0;
-  max-width: calc(var(--col) + 2 * var(--pad));
+  align-items: start;
+  padding: clamp(80px, 11vw, 160px) var(--pad) 0;
+  max-width: calc(1200px + 2 * var(--pad));
   margin: 0 auto;
+}
+
+.poster {
+  grid-column: 1 / 6;
+}
+
+.dot {
+  grid-column: 8 / 12;
+  margin-top: clamp(80px, 14vw, 220px);
 }
 
 .figure {
   margin: 0;
 }
 
-.figure img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 2px;
+.caption {
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
 }
 
-.figure figcaption,
-.panels figcaption {
-  margin: 10px 0 0;
-  font-size: 16px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-
-.pairPosterDot {
+/* ---------- The six character drawings, like loose sheets on the table ---------- */
+.characters {
   display: grid;
-  grid-template-columns: 545fr 631fr;
-  gap: 24px;
+  grid-template-columns: repeat(6, 1fr);
   align-items: start;
-}
-
-.three {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  align-items: start;
-}
-
-/* Process rounds: picture 760, text 400 */
-.rounds {
-  display: grid;
-  gap: clamp(48px, 6vw, 88px);
-  padding: 56px var(--pad) 0;
-  max-width: calc(var(--col) + 2 * var(--pad));
+  gap: clamp(12px, 2vw, 28px);
+  padding: clamp(90px, 12vw, 170px) var(--pad) 0;
+  max-width: calc(1300px + 2 * var(--pad));
   margin: 0 auto;
 }
 
-/* Zig-zag: picture left / text right, then the other way round. */
-.round {
-  display: grid;
-  grid-template-columns: 7fr 4fr;
-  gap: clamp(24px, 4vw, 56px);
-  align-items: center;
+/* a gentle up-and-down rhythm */
+.character:nth-child(even) {
+  margin-top: clamp(24px, 4vw, 60px);
 }
 
-.round:nth-child(even) {
-  grid-template-columns: 4fr 7fr;
+.sheet {
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+  transition: rotate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
 }
 
-.round:nth-child(even) > .figure {
-  order: 2;
+/* Pick it up: point at a sheet and it straightens and lifts off the table. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .sheet:hover {
+    rotate: 0deg !important;
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 22px 40px rgba(0, 0, 0, 0.22);
+  }
 }
 
-/* A transparent cut-out: no frame, no crop, a soft shadow under the object. */
-.round .figure[data-cutout="true"] {
-  display: flex;
-  justify-content: center;
-}
-
-.round .figure[data-cutout="true"] img {
-  width: auto;
-  max-width: 100%;
-  height: clamp(320px, 38vw, 480px);
-  aspect-ratio: auto;
-  object-fit: contain;
-  border-radius: 0;
-  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.18));
-}
-
-/* every development image in the same 760 × 428 frame, as in Figma */
-.round .figure:not([data-cutout]) img {
-  aspect-ratio: 760 / 428;
-  object-fit: cover;
-}
-
-.roundTitle {
-  margin: 0 0 12px;
-  font-weight: 600;
-  font-size: 24px;
-  line-height: 1.2;
-}
-
-.round p {
-  margin: 0;
-  font-size: 18px;
-  line-height: 1.65;
-}
-
-/* Lightbox before / after */
-.panels {
-  margin: 0;
-  text-align: center;
-}
-
-.panelPair {
-  display: flex;
-  justify-content: center;
-  gap: clamp(24px, 5vw, 64px);
-}
-
-.panels img {
-  display: block;
-  width: clamp(80px, 10.4vw, 150px);
-  height: auto;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
-}
-
-.six {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 19px;
-  margin-top: 56px;
-}
-
-.six img {
+.sheet img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 184 / 245;
-  object-fit: contain;
-  background: #fff;
-  border-radius: 2px;
 }
 
-/* ---------- The dark Chromolume section ---------- */
+/* ---------- Thumbnails + moodboard: a sketch page overlapping the board ---------- */
+.boards {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  align-items: start;
+  padding: clamp(90px, 12vw, 170px) clamp(20px, 4vw, 64px) 0;
+}
+
+.thumbs {
+  grid-column: 1 / 5;
+  grid-row: 1;
+  margin-top: clamp(60px, 10vw, 160px);
+  position: relative;
+  z-index: 1;
+}
+
+.moodboard {
+  grid-column: 4 / 13;
+  grid-row: 1;
+}
+
+/* ---------- Chromolume process: four steps, staggered and overlapping ---------- */
+.process {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 24px;
+  padding: clamp(100px, 13vw, 190px) var(--pad) 0;
+  max-width: calc(1200px + 2 * var(--pad));
+  margin: 0 auto;
+}
+
+.p1 {
+  grid-column: 1 / 8;
+  grid-row: 1;
+}
+
+.p2 {
+  grid-column: 6 / 13;
+  grid-row: 2;
+  margin-top: clamp(-120px, -7vw, -40px);
+  position: relative;
+  z-index: 1;
+}
+
+.p2 img {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+}
+
+.p3 {
+  grid-column: 1 / 8;
+  grid-row: 3;
+  margin-top: clamp(48px, 6vw, 90px);
+}
+
+.p4 {
+  grid-column: 8 / 13;
+  grid-row: 3;
+  align-self: center;
+  justify-self: center;
+  margin-top: clamp(48px, 6vw, 90px);
+}
+
+.cutout {
+  display: block;
+  width: auto;
+  height: clamp(260px, 30vw, 430px);
+  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.2));
+}
+
+/* ---------- The final Chromolume, in the dark ---------- */
 .dark {
-  margin-top: clamp(80px, 8vw, 112px);
+  margin-top: clamp(100px, 13vw, 190px);
+  padding: clamp(72px, 9vw, 130px) var(--pad);
   background: #131211;
   color: #edebe3;
 }
 
-.darkInner {
-  display: grid;
-  gap: 48px;
-  padding: clamp(64px, 7.8vw, 112px) var(--pad);
-  max-width: calc(var(--col) + 2 * var(--pad));
-  margin: 0 auto;
+/* ---------- Lightboxes: the two designs on their own ---------- */
+.lightboxes {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(40px, 7vw, 110px);
+  padding: clamp(100px, 13vw, 190px) var(--pad) 0;
 }
 
-/* ---------- Who did what ---------- */
-.whoDidWhat {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-  padding-top: clamp(80px, 8vw, 112px);
+.panel {
+  width: clamp(110px, 13vw, 180px);
 }
 
-.box {
-  border: 1px solid var(--rule);
-  background: #fff;
-  border-radius: 2px;
-  padding: 32px;
+.panel:nth-child(2) {
+  margin-top: clamp(40px, 6vw, 90px);
 }
 
-.box h3 {
-  margin: 0 0 14px;
-  font-weight: 600;
-  font-size: 20px;
+.panel img {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  transition: box-shadow 1.4s ease, filter 1.4s ease;
 }
 
-.box ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 14px;
-  font-size: 17px;
-  line-height: 1.5;
-}
-
-.takeaways {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 8px;
-  font-size: 18px;
-  line-height: 1.5;
-}
-
-.takeaways li::before {
-  content: "– ";
-}
-
-/* ---------- Credits ---------- */
-.credits {
-  padding: clamp(56px, 4vw, 56px) var(--pad) 0;
-  max-width: calc(var(--col) + 2 * var(--pad));
-  margin: 0 auto;
-}
-
-.creditsTitle {
-  margin: 0 0 12px;
-  font-weight: 600;
-  font-size: 24px;
-}
-
-.credits .fact {
-  grid-template-columns: 336px 1fr;
-}
-
-
-/* ---------- Tablet ---------- */
-@media (max-width: 1100px) {
-  .rowGrid {
-    grid-template-columns: 1fr;
-  }
-  .round,
-  .round:nth-child(even) {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-  .round:nth-child(even) > .figure {
-    order: 0;
-  }
-  .credits .fact {
-    grid-template-columns: 160px 1fr;
-  }
+/* In the dark, the lightboxes switch on. */
+.page[data-lights="down"] .panel img {
+  filter: brightness(1.12);
+  box-shadow: 0 0 40px 6px rgba(255, 246, 222, 0.28), 0 0 120px 20px rgba(255, 246, 222, 0.12);
 }
 
 /* ---------- Phones ---------- */
 @media (max-width: 760px) {
+  .posterDot,
+  .process {
+    grid-template-columns: 1fr;
+    row-gap: 40px;
+  }
+  .poster,
+  .dot,
+  .p1,
+  .p2,
+  .p3,
+  .p4 {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 0;
+  }
   .title br {
     display: none;
   }
-  .pairPosterDot,
-  .three,
-  .whoDidWhat {
-    grid-template-columns: 1fr;
+  .title {
+    font-size: clamp(44px, 12vw, 64px);
   }
-  .six {
+  .characters {
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
   }
-  .fact,
-  .credits .fact {
+  .boards {
     grid-template-columns: 1fr;
-    gap: 4px;
+    row-gap: 32px;
   }
-  .box {
-    padding: 24px;
+  .thumbs,
+  .moodboard {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 0;
+  }
+  .thumbs {
+    width: 70%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page,
+  .panel img {
+    transition: none;
   }
 }
 
 @media print {
-  .page {
+  .page,
+  .page[data-lights="down"] {
     background: #fff;
+    color: #141413;
   }
   .dark {
-    break-inside: avoid;
+    background: #fff;
+    color: #141413;
   }
 }
